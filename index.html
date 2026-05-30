@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz per Irina 🎂</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:linear-gradient(135deg,#ff6fb7 0%,#ffb347 50%,#ff6fb7 100%);display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',sans-serif;padding:20px}
+.container{background:white;border-radius:24px;padding:32px 28px;max-width:580px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.15);text-align:center;position:relative;overflow:hidden}
+/* START */
+.start-emoji{font-size:44px;margin-bottom:8px}
+.start-title{font-size:26px;font-weight:700;color:#d63384;margin-bottom:8px}
+.start-msg{font-size:15px;color:#666;line-height:1.7;margin-bottom:28px}
+.rules-box{background:#fff5fb;border:1.5px solid #ffc2e0;border-radius:16px;padding:18px 20px;margin-bottom:24px;text-align:left}
+.rule-title{font-size:13px;font-weight:700;color:#d63384;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.rule{font-size:14px;color:#555;line-height:1.6;margin-bottom:6px;padding-left:4px}
+.rule strong{color:#333}
+.start-btn{background:linear-gradient(135deg,#ff6fb7,#ff9a44);color:white;border:none;border-radius:14px;padding:16px 40px;font-size:18px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.start-btn:hover{opacity:.9}
+/* HUD */
+.hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.lives{font-size:26px;letter-spacing:2px;min-width:90px;text-align:left}
+.powerups{display:flex;gap:8px}
+.pu-btn{border:2px solid #ffc2e0;background:#fff5fb;border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;font-weight:600;color:#d63384;transition:all .2s;display:flex;align-items:center;gap:4px}
+.pu-btn:hover{background:#ffe0f3}
+.pu-btn:disabled{opacity:.35;cursor:not-allowed}
+.dice-count{font-size:18px}
+/* PROGRESS */
+.progress-steps{display:flex;gap:4px;margin-bottom:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+.step{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#ccc;background:#f5f5f5;border:1.5px solid #eee;transition:all .4s;flex-shrink:0}
+.step.done{background:linear-gradient(135deg,#ff6fb7,#ff9a44);border-color:transparent;color:white;box-shadow:0 2px 6px rgba(255,111,183,0.4)}
+.step.current{background:white;border:2px solid #d63384;color:#d63384;box-shadow:0 0 0 3px rgba(214,51,132,0.15)}
+/* TIMER */
+.timer-wrap{margin-bottom:12px}
+.timer-bar-bg{background:#f0e0f5;border-radius:20px;height:8px;overflow:hidden}
+.timer-bar{height:100%;border-radius:20px;transition:width 1s linear,background .3s}
+.timer-label{font-size:12px;color:#aaa;margin-top:4px}
+/* QUESTION */
+.bonus-banner{background:linear-gradient(135deg,#ffe066,#ffb347);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;font-weight:700;color:#7a4800;display:none}
+.question-num{font-size:12px;color:#ff6fb7;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.question{font-size:19px;font-weight:600;color:#333;margin-bottom:22px;line-height:1.4}
+.options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.opt{background:#fff5fb;border:2px solid #ffc2e0;border-radius:12px;padding:12px 16px;font-size:15px;cursor:pointer;color:#555;transition:all .2s;text-align:left}
+.opt:hover:not(:disabled){background:#ffe0f3;border-color:#ff6fb7;color:#d63384}
+.opt.correct{background:#d4f4e2;border-color:#28a745;color:#1a7a35;pointer-events:none}
+.opt.wrong{background:#fde8e8;border-color:#e74c3c;color:#b71c1c;pointer-events:none}
+.opt.eliminated{opacity:.25;pointer-events:none;text-decoration:line-through}
+.opt:disabled{pointer-events:none;opacity:.7}
+.hint-box{background:#fffbe6;border:1.5px solid #ffe066;border-radius:10px;padding:10px 14px;font-size:14px;color:#7a5800;margin-bottom:12px;text-align:left;display:none}
+.feedback{font-size:15px;font-weight:600;padding:12px;border-radius:10px;margin-bottom:12px;display:none}
+.feedback.correct{background:#d4f4e2;color:#1a7a35}
+.feedback.wrong{background:#fde8e8;color:#b71c1c}
+.next-btn{background:linear-gradient(135deg,#ff6fb7,#ff9a44);color:white;border:none;border-radius:12px;padding:12px 28px;font-size:15px;font-weight:700;cursor:pointer;display:none;transition:opacity .2s}
+.next-btn:hover{opacity:.9}
+/* WIN */
+.win-screen{display:none}
+.win-emoji{font-size:56px;margin-bottom:8px}
+.win-title{font-size:26px;font-weight:700;color:#d63384;margin-bottom:10px}
+.win-msg{font-size:15px;color:#555;line-height:1.6;margin-bottom:20px}
+.gift-box{background:linear-gradient(135deg,#fff0fb,#fff8e7);border:3px dashed #ff6fb7;border-radius:20px;padding:22px;margin-bottom:16px}
+.gift-icon{font-size:44px;margin-bottom:6px}
+.gift-title{font-size:19px;font-weight:700;color:#d63384;margin-bottom:6px}
+.gift-desc{font-size:14px;color:#888}
+/* LOSE */
+.lose-screen{display:none}
+.lose-emoji{font-size:52px;margin-bottom:8px}
+.lose-title{font-size:22px;font-weight:700;color:#e74c3c;margin-bottom:8px}
+.lose-msg{font-size:15px;color:#666;margin-bottom:22px}
+.retry-btn{background:linear-gradient(135deg,#ff6fb7,#ff9a44);color:white;border:none;border-radius:12px;padding:14px 36px;font-size:16px;font-weight:700;cursor:pointer}
+/* ANIMATIONS */
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes pop{0%{transform:scale(0.7);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .4s ease}
+.pulse{animation:pulse .35s ease}
+.pop{animation:pop .35s ease}
+/* PARTICLES */
+#particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+.particle{position:absolute;border-radius:50%;animation:fall 1.2s ease-out forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(200px) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div id="particles"></div>
+<div class="container" id="app">
+
+  <!-- START -->
+  <div id="startScreen">
+    <div class="start-emoji">🎂🎉</div>
+    <div class="start-title">Ciao Irina! 🌸</div>
+    <div class="start-msg">Ti aspetta una sorpresa speciale... ma prima devi guadagnartela! 😄</div>
+    <div class="rules-box">
+      <div class="rule-title">📋 Come si gioca</div>
+      <div class="rule">🎯 Rispondi correttamente a <strong>20 domande</strong> di fila per vincere il regalo</div>
+      <div class="rule">❤️ Hai <strong>3 vite</strong> — se le perdi tutte, si ricomincia dall'inizio</div>
+      <div class="rule">⏱️ Hai <strong>20 secondi</strong> per rispondere ad ogni domanda — se scade, perdi una vita</div>
+      <div class="rule-title" style="margin-top:14px">⭐ Domande speciali</div>
+      <div class="rule">🌸 <strong>Domande bonus</strong> (su di noi) — se indovini, guadagni un ❤️ extra!</div>
+      <div class="rule">🇷🇺 <strong>Domande di cultura russa</strong> — se indovini, sblocchi un 🎲 dado speciale (max 3)</div>
+      <div class="rule-title" style="margin-top:14px">🛠️ Power-up</div>
+      <div class="rule">💡 <strong>Aiutino</strong> — rivela un suggerimento, ma costa 1 ❤️</div>
+      <div class="rule">⚡ <strong>50/50</strong> — elimina 2 risposte sbagliate, ma costa 1 ❤️</div>
+      <div class="rule">🎲 <strong>Dado</strong> — cambia la domanda attuale senza perdere vite (si sblocca con le domande russe)</div>
+      <div class="rule" style="color:#d63384;font-style:italic">⚠️ Nelle domande bonus nessun aiuto è disponibile!</div>
+    </div>
+    <button class="start-btn" onclick="startGame()">Inizia il quiz 🚀</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quizScreen" style="display:none">
+    <div class="hud">
+      <div class="lives" id="livesDisplay">❤️❤️❤️</div>
+      <div class="powerups">
+        <button class="pu-btn" id="hintBtn" onclick="useHint()" title="Aiutino (-1 vita)">💡 Aiutino</button>
+        <button class="pu-btn" id="fiftyBtn" onclick="useFifty()" title="50:50 (-1 vita)">50/50</button>
+        <button class="pu-btn" id="diceBtn" onclick="useDice()" title="Cambia domanda (dado)">🎲 <span class="dice-count" id="diceCount">×0</span></button>
+      </div>
+    </div>
+    <div class="progress-steps" id="progressSteps"></div>
+    <div class="timer-wrap">
+      <div class="timer-bar-bg"><div class="timer-bar" id="timerBar" style="width:100%;background:#ff6fb7"></div></div>
+      <div class="timer-label" id="timerLabel">20s</div>
+    </div>
+    <div class="bonus-banner" id="bonusBanner">⭐ DOMANDA BONUS! Indovina e guadagni un ❤️ extra!</div>
+    <div class="question-num" id="qNum">DOMANDA 1 / 20</div>
+    <div class="question" id="qText"></div>
+    <div class="hint-box" id="hintBox"></div>
+    <div class="options" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Avanti →</button>
+  </div>
+
+  <!-- WIN -->
+  <div class="win-screen" id="winScreen">
+    <div class="win-emoji">🥳</div>
+    <div class="win-title">Bravissima Irina!</div>
+    <div class="win-msg">Hai completato tutte le 20 domande!<br>Ecco il tuo regalo di compleanno... 🎁</div>
+    <div class="gift-box">
+      <div class="gift-icon">🤖✨</div>
+      <div class="gift-title">1 anno di Claude AI Pro</div>
+      <div class="gift-desc">Il tuo assistente personale intelligente,<br>disponibile 24/7, tutto per te!<br><br>💝 Con tutto l'amore, per il tuo compleanno! 💝</div>
+    </div>
+    <div style="font-size:14px;color:#aaa">🌸 Tanti auguri Irina! 🎂🌸</div>
+  </div>
+
+  <!-- LOSE -->
+  <div class="lose-screen" id="loseScreen">
+    <div class="lose-emoji">💔</div>
+    <div class="lose-title">Hai esaurito i cuori!</div>
+    <div class="lose-msg">Non mollare Irina, ce la puoi fare! 💪</div>
+    <button class="retry-btn" onclick="startGame()">🔄 Riprova dall'inizio</button>
+  </div>
+
+</div>
+<script>
+const TOTAL = 20;
+const personalQ = [
+  { q:"Come si chiamava lo spazio dove ci siamo conosciuti?", opts:["Lume","Spazio Libero","Desto","Libero"], a:0, hint:null, bonus:true, personal:true },
+  { q:"Ricordando la tua impresa sul 'Resegone': quanto è alta quella montagna?", opts:["1830 m","1941 m","1875 m","1780 m"], a:2, hint:null, bonus:true, personal:true },
+  { q:"Che album dei Sigur Rós ti ho invitato ad ascoltare nel 2020? La prima musica che ti ho inviato.", opts:["( )","Ágætis byrjun","Takk...","Valtari"], a:2, hint:null, bonus:true, personal:true },
+  { q:"Qual è stato il primo soprannome che ti ho dato?", opts:["Pupetta","Iroshki","Pizzetta","Cavalletta"], a:1, hint:null, bonus:true, personal:true },
+  { q:"Che cosa abbiamo dimenticato nel frigo dell'Airbnb a Lecce?", opts:["Puccia con mozzarella e crudo","Pasticciotto leccese","Bruschetta con cima di rapa, acciuga e peperoncino","Avocado toast"], a:2, hint:null, bonus:true, personal:true },
+];
+const russianQ = [
+  { q:"Qual è la città più grande della Russia per superficie?", opts:["Mosca","San Pietroburgo","Novosibirsk","Ekaterinburg"], a:0, hint:"È anche la capitale.", bonus:false, personal:false, russian:true },
+  { q:"Come si chiama il lago più profondo del mondo, situato in Siberia?", opts:["Ladoga","Baikal","Onega","Teletskoye"], a:1, hint:"Contiene circa il 20% dell'acqua dolce mondiale.", bonus:false, personal:false, russian:true },
+  { q:"Qual è lo strumento a corde tradizionale russo simile al liuto?", opts:["Balalaika","Domra","Bandura","Gusli"], a:0, hint:"Ha solitamente tre corde e corpo triangolare.", bonus:false, personal:false, russian:true },
+  { q:"In quale anno fu fondata San Pietroburgo?", opts:["1703","1721","1812","1867"], a:0, hint:"Fu fondata dallo Zar Pietro il Grande.", bonus:false, personal:false, russian:true },
+];
+const generalQ = [
+  { q:"Quale pianeta è il più grande del sistema solare?", opts:["Saturno","Giove","Urano","Nettuno"], a:1, hint:"Ha un'enorme macchia rossa visibile." },
+  { q:"Qual è l'unico mammifero capace di volare?", opts:["Scoiattolo volante","Drago di Komodo","Pipistrello","Rondone"], a:2, hint:"Esce di notte e si orienta con l'ecolocalizzazione." },
+  { q:"In quale paese si trova la Torre Eiffel?", opts:["Italia","Spagna","Francia","Belgio"], a:2, hint:"La capitale è famosa per i suoi café." },
+  { q:"Qual è la capitale dell'Australia?", opts:["Sydney","Melbourne","Canberra","Brisbane"], a:2, hint:"Non è la città più grande né la più famosa." },
+  { q:"Chi ha dipinto la Gioconda?", opts:["Michelangelo","Raffaello","Leonardo da Vinci","Caravaggio"], a:2, hint:"Rinascimento italiano, genio poliedrico." },
+  { q:"Qual è l'animale terrestre più veloce?", opts:["Leone","Ghepardo","Cavallo","Visone"], a:1, hint:"Raggiunge 120 km/h in pochi secondi." },
+  { q:"Qual è l'oceano più grande del mondo?", opts:["Atlantico","Artico","Indiano","Pacifico"], a:3, hint:"Occupa circa un terzo della superficie terrestre." },
+  { q:"Quanti minuti dura un giorno?", opts:["1140","1440","1240","1600"], a:1, hint:"Sono 24 ore moltiplicato per 60 minuti." },
+  { q:"In quale città si trova il Colosseo?", opts:["Napoli","Firenze","Roma","Milano"], a:2, hint:"È la capitale d'Italia." },
+  { q:"In che anno è sbarcato l'uomo sulla Luna?", opts:["1959","1965","1969","1972"], a:2, hint:"Durante la missione Apollo 11." },
+  { q:"Qual è il simbolo chimico dell'oro?", opts:["Go","Or","Au","Ag"], a:2, hint:"Viene dal latino 'Aurum'." },
+  { q:"Come si chiama la scala musicale composta da soli toni interi?", opts:["Scala cromatica","Scala per toni","Scala pentatonica","Scala dorica"], a:1, hint:"Debussy la usava spesso nelle sue composizioni." },
+  { q:"Qual è il paese più grande del mondo per superficie?", opts:["Cina","USA","Canada","Russia"], a:3, hint:"Si estende su 11 fusi orari." },
+  { q:"Quante corde ha una chitarra standard?", opts:["4","5","6","7"], a:2, hint:"Tre sono di nylon o acciaio liscio, tre avvolte." },
+  { q:"Qual è il monte più alto del mondo?", opts:["K2","Monte Bianco","Everest","Kilimanjaro"], a:2, hint:"Si trova nella catena dell'Himalaya." },
+  { q:"Qual è la città più popolosa d'Italia?", opts:["Roma","Milano","Napoli","Torino"], a:0, hint:"È anche la capitale del paese." },
+  { q:"Quanti lati ha un esagono?", opts:["5","6","7","8"], a:1, hint:"Come le celle di un alveare." },
+  { q:"In quale città italiana è ambientata 'Romeo e Giulietta' di Shakespeare?", opts:["Firenze","Venezia","Verona","Siena"], a:2, hint:"La città è famosa per un balcone diventato meta turistica." },
+  { q:"Qual è la valuta del Giappone?", opts:["Won","Yuan","Yen","Ringgit"], a:2, hint:"Il suo simbolo è ¥." },
+  { q:"Quanti giocatori ci sono in una squadra di calcio?", opts:["9","10","11","12"], a:2, hint:"Di cui uno è il portiere." },
+  { q:"In quale continente si trova l'Egitto?", opts:["Asia","Europa","America","Africa"], a:3, hint:"Il Nilo attraversa questo continente." },
+  { q:"Qual è il colore del rubino?", opts:["Blu","Verde","Rosso","Giallo"], a:2, hint:"Stesso colore del sangue." },
+  { q:"Qual è la lingua più parlata al mondo?", opts:["Inglese","Spagnolo","Mandarino","Hindi"], a:2, hint:"È la lingua ufficiale della Cina." },
+  { q:"Quale pianeta è chiamato il 'pianeta rosso'?", opts:["Venere","Marte","Saturno","Mercurio"], a:1, hint:"Prende il nome dal dio romano della guerra." },
+];
+
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+
+let lives, diceCount, gameQueue, idx, timerInterval, timeLeft, answered, hintUsed, fiftyUsed;
+
+function startGame(){
+  lives=3; diceCount=0; idx=0; answered=false;
+  // Build queue: 20 questions, personal scattered from pos 3 onward, no consecutive
+  // Russian scattered, bonus=personal
+  const shuffledGeneral=shuffle(generalQ);
+  const shuffledRussian=shuffle(russianQ);
+  const shuffledPersonal=shuffle(personalQ);
+  // Pick 12 general + 4 russian + 4 personal (but we only have 5 personal, pick 4 randomly, keep all 3 russian slots + 1 extra)
+  // Actually: 12 general, 3 russian, 5 personal = 20
+  let pool=[...shuffledGeneral.slice(0,12),...shuffledRussian.slice(0,3),...shuffledPersonal];
+  pool=shuffle(pool);
+  // Enforce: no personal in pos 0,1; no consecutive personal/bonus
+  gameQueue=buildQueue(pool);
+  show('quizScreen');
+  buildProgress();
+  updateHUD();
+  showQuestion();
+}
+
+function buildQueue(pool){
+  let q=[...pool];
+  let result=[];
+  let lastWasSpecial=false;
+  // Separate personal and non-personal
+  let personals=q.filter(x=>x.personal);
+  let others=q.filter(x=>!x.personal);
+  others=shuffle(others);
+  personals=shuffle(personals);
+  // Place others first in positions 0,1 then interleave
+  let merged=[];
+  let pi=0,oi=0;
+  for(let i=0;i<TOTAL;i++){
+    if(i<2){merged.push(others[oi++]||personals[pi++])}
+    else{
+      if(pi<personals.length&&!lastWasSpecial&&Math.random()<0.35){
+        merged.push(personals[pi++]);lastWasSpecial=true;
+      } else {
+        merged.push(others[oi++]||personals[pi++]);lastWasSpecial=false;
+      }
+    }
+  }
+  // Fill remaining
+  while(merged.length<TOTAL&&oi<others.length)merged.push(others[oi++]);
+  while(merged.length<TOTAL&&pi<personals.length)merged.push(personals[pi++]);
+  return merged.slice(0,TOTAL);
+}
+
+function buildProgress(){
+  const c=document.getElementById('progressSteps');
+  c.innerHTML='';
+  for(let i=0;i<TOTAL;i++){
+    const d=document.createElement('div');
+    d.className='step';d.id='step'+i;d.textContent=i+1;
+    c.appendChild(d);
+  }
+}
+
+function updateProgress(){
+  for(let i=0;i<TOTAL;i++){
+    const s=document.getElementById('step'+i);
+    if(!s)continue;
+    s.className='step'+(i<idx?' done':i===idx?' current':'');
+  }
+}
+
+function updateHUD(){
+  const hearts=['','❤️','❤️❤️','❤️❤️❤️'];
+  const broken=['💔💔💔','❤️💔💔','❤️❤️💔','❤️❤️❤️'];
+  document.getElementById('livesDisplay').textContent=broken[lives]||'💔💔💔';
+  document.getElementById('diceCount').textContent='×'+diceCount;
+  document.getElementById('diceBtn').disabled=diceCount===0;
+}
+
+let currentHintText='';
+function showQuestion(){
+  answered=false;hintUsed=false;fiftyUsed=false;
+  document.getElementById('hintBox').style.display='none';
+  document.getElementById('hintBox').textContent='';
+  document.getElementById('feedback').style.display='none';
+  document.getElementById('nextBtn').style.display='none';
+  document.getElementById('hintBtn').disabled=false;
+  document.getElementById('fiftyBtn').disabled=false;
+  updateProgress();
+  const q=gameQueue[idx];
+  const isBonus=q.personal;
+  const isRussian=q.russian;
+  const banner=document.getElementById('bonusBanner');
+  if(isBonus){banner.textContent='⭐ DOMANDA BONUS! Indovina e guadagni un ❤️ extra!';banner.style.display='block';}
+  else if(isRussian){banner.textContent='🎲 DOMANDA RUSSA! Indovina e sblocchi un dado speciale!';banner.style.display='block';}
+  else{banner.style.display='none';}
+  document.getElementById('qNum').textContent=`DOMANDA ${idx+1} / ${TOTAL}`;
+  document.getElementById('qText').textContent=q.q;
+  currentHintText=q.hint||'';
+  if(!q.hint||q.personal)document.getElementById('hintBtn').disabled=true;
+  if(q.personal){document.getElementById('fiftyBtn').disabled=true;document.getElementById('diceBtn').disabled=true;}
+  const cont=document.getElementById('opts');
+  cont.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt';b.textContent=o;b.dataset.idx=i;
+    b.onclick=()=>selectAnswer(i);
+    cont.appendChild(b);
+  });
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timeLeft=20;
+  updateTimerUI();
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    updateTimerUI();
+    if(timeLeft<=0){clearInterval(timerInterval);timeExpired();}
+  },1000);
+}
+
+function updateTimerUI(){
+  const pct=(timeLeft/20)*100;
+  const bar=document.getElementById('timerBar');
+  bar.style.width=pct+'%';
+  bar.style.background=timeLeft>10?'#ff6fb7':timeLeft>5?'#ffb347':'#e74c3c';
+  document.getElementById('timerLabel').textContent=timeLeft+'s';
+}
+
+function timeExpired(){
+  if(answered)return;
+  answered=true;
+  disableOpts();
+  loseLife('⏱️ Tempo scaduto! Hai perso una vita.');
+}
+
+function selectAnswer(i){
+  if(answered)return;
+  answered=true;
+  clearInterval(timerInterval);
+  const q=gameQueue[idx];
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach((b,j)=>{
+    b.disabled=true;
+    if(j===q.a)b.classList.add('correct');
+    if(j===i&&i!==q.a)b.classList.add('wrong');
+  });
+  if(i===q.a){
+    correctAnswer(q);
+  } else {
+    loseLife('❌ Risposta sbagliata! Hai perso una vita.');
+  }
+}
+
+function correctAnswer(q){
+  spawnParticles(true);
+  let msg='✅ Corretto! Bravissima Irina! 🌸';
+  if(q.personal){
+    lives=Math.min(3,lives+1);
+    msg='⭐ Corretto! Hai guadagnato un ❤️ extra!';
+    animateLives();
+  }
+  if(q.russian){
+    diceCount=Math.min(3,diceCount+1);
+    msg='🎲 Esatto! Hai sbloccato un dado speciale!';
+    animateLives();
+  }
+  showFeedback(msg,'correct');
+  updateHUD();
+  document.getElementById('nextBtn').style.display='inline-block';
+  document.getElementById('nextBtn').textContent=idx===TOTAL-1?'🎁 Scopri il regalo!':'Prossima domanda →';
+  document.getElementById('nextBtn').onclick=nextQuestion;
+}
+
+function loseLife(msg){
+  lives--;
+  spawnParticles(false);
+  animateLives();
+  updateHUD();
+  showFeedback(msg,'wrong');
+  const q=gameQueue[idx];
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach((b,j)=>{if(j===q.a)b.classList.add('correct');});
+  if(lives<=0){
+    setTimeout(()=>{show('loseScreen');},1200);
+  } else {
+    document.getElementById('nextBtn').style.display='inline-block';
+    document.getElementById('nextBtn').textContent='Continua →';
+    document.getElementById('nextBtn').onclick=nextQuestion;
+  }
+}
+
+function nextQuestion(){
+  idx++;
+  if(idx>=TOTAL){showWin();return;}
+  showQuestion();
+}
+
+function showFeedback(msg,type){
+  const fb=document.getElementById('feedback');
+  fb.className='feedback '+type;
+  fb.textContent=msg;
+  fb.style.display='block';
+}
+
+function disableOpts(){document.querySelectorAll('.opt').forEach(b=>b.disabled=true);}
+
+function useHint(){
+  if(hintUsed||answered)return;
+  hintUsed=true;
+  lives--;
+  updateHUD();
+  spawnParticles(false);
+  animateLives();
+  const hb=document.getElementById('hintBox');
+  hb.textContent='💡 '+currentHintText;
+  hb.style.display='block';
+  hb.classList.add('pop');
+  setTimeout(()=>hb.classList.remove('pop'),400);
+  document.getElementById('hintBtn').disabled=true;
+  if(lives<=0){clearInterval(timerInterval);setTimeout(()=>show('loseScreen'),600);}
+}
+
+function useFifty(){
+  if(fiftyUsed||answered)return;
+  fiftyUsed=true;
+  lives--;
+  updateHUD();
+  spawnParticles(false);
+  animateLives();
+  document.getElementById('fiftyBtn').disabled=true;
+  const q=gameQueue[idx];
+  const btns=[...document.querySelectorAll('.opt')];
+  let wrong=btns.map((b,i)=>i).filter(i=>i!==q.a);
+  wrong=shuffle(wrong).slice(0,2);
+  wrong.forEach(i=>btns[i].classList.add('eliminated'));
+  if(lives<=0){clearInterval(timerInterval);setTimeout(()=>show('loseScreen'),600);}
+}
+
+function useDice(){
+  if(diceCount<=0||answered)return;
+  diceCount--;
+  updateHUD();
+  clearInterval(timerInterval);
+  // Remove current question and insert a random new one from unused pool
+  const used=new Set(gameQueue.map(q=>q.q));
+  const remaining=[...generalQ,...russianQ].filter(q=>!used.has(q.q));
+  if(remaining.length>0){
+    const replacement=shuffle(remaining)[0];
+    gameQueue[idx]=replacement;
+  }
+  const btn=document.getElementById('diceBtn');
+  btn.classList.add('shake');
+  setTimeout(()=>{btn.classList.remove('shake');showQuestion();},400);
+}
+
+function animateLives(){
+  const el=document.getElementById('livesDisplay');
+  el.classList.add('pulse');
+  setTimeout(()=>el.classList.remove('pulse'),400);
+}
+
+function spawnParticles(good){
+  const container=document.getElementById('particles');
+  const colors=good?['#ff6fb7','#ffb347','#ffe066','#aef']:['#e74c3c','#c0392b','#ff6b6b'];
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const size=6+Math.random()*10;
+    p.style.cssText=`width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${20+Math.random()*60}%;top:${30+Math.random()*20}%;animation-duration:${0.8+Math.random()*0.6}s;animation-delay:${Math.random()*0.2}s`;
+    container.appendChild(p);
+    setTimeout(()=>p.remove(),1400);
+  }
+}
+
+function showWin(){
+  clearInterval(timerInterval);
+  show('winScreen');
+  spawnParticles(true);
+  setTimeout(()=>spawnParticles(true),600);
+  setTimeout(()=>spawnParticles(true),1200);
+}
+
+function show(id){
+  ['startScreen','quizScreen','winScreen','loseScreen'].forEach(s=>{
+    document.getElementById(s).style.display=s===id?(s==='quizScreen'?'block':'block'):'none';
+  });
+}
+</script>
+</body>
+</html>
